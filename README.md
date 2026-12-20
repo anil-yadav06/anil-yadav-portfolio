@@ -17,4 +17,8 @@ npm run dev
 
 Open http://localhost:3000. To publish your own copy, use a Cloudflare account you control and deploy with Wrangler. This GitHub repository is for source code; the live site remains hosted on Cloudflare Workers.
 
+## Update the live portfolio
+
+Edit `worker.js` (the portfolio content, styling, and server routes) and run `npm test` locally. Push the changes to the `main` branch. Cloudflare Workers Builds is connected to this repository and is configured to run `npm test` before `npx wrangler deploy`. Check the deployment status in Cloudflare after pushing.
+
 Only public portfolio assets are included. The site links to project repositories for workbooks and notebooks; it does not bundle underlying datasets or private résumé files.
