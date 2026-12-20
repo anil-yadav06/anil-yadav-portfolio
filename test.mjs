@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import worker from './worker.js';
+import worker from './dist/worker.js';
 const get=(path,method='GET')=>worker.fetch(new Request('https://portfolio.test'+path,{method}));
 const home=await get('/');
 assert.equal(home.status,200);
@@ -43,3 +43,19 @@ assert.equal((await get('/lost')).status,404);
 assert.equal((await get('/api/projects','POST')).status,405);
 assert.equal(await (await get('/','HEAD')).text(),'');
 console.log('Passed: homepage, six case studies, API searches, assets, and request/error handling.');
+const expectedVisuals={clipkart:'clipkart.webp','employee-attrition':'employee-attrition.svg',telecom:'telecom-tenure.png',vrinda:'vrinda-dashboard.png',restaurants:'restaurant-pricing.png',legalmind:'legalmind-workflow.svg'};
+for(const [id,asset] of Object.entries(expectedVisuals)){
+ const casePage=await (await get('/projects/'+id)).text();
+ assert.ok(casePage.includes('/assets/'+asset),id);
+ assert.match(casePage,/Practical next step/);
+ assert.ok(casePage.includes('rel="canonical" href="https://anil-yadav-portfolio.anil-yadav.workers.dev/projects/'+id+'"'),id);
+ assert.match(casePage,/property="og:image"/);
+ const img=await get('/assets/'+asset);assert.equal(img.status,200);assert.match(img.headers.get('content-type'),/^image\//);
+}
+assert.match(page,/rel="canonical" href="https:\/\/anil-yadav-portfolio.anil-yadav.workers.dev\/"/);
+assert.match(await (await get('/resume')).text(),/rel="canonical" href="https:\/\/anil-yadav-portfolio.anil-yadav.workers.dev\/resume"/);
+assert.match(await (await get('/not-there')).text(),/content="noindex"/);
+assert.match(await (await get('/robots.txt')).text(),/Sitemap:/);
+const sitemap=await (await get('/sitemap.xml')).text();assert.equal((sitemap.match(/<loc>/g)||[]).length,8);
+assert.equal((await get('/assets/social-preview.png')).headers.get('content-type'),'image/png');
+console.log('Passed: six evidence visuals, recommendations, canonical URLs, social metadata, robots and sitemap');

@@ -1,6 +1,6 @@
 import http from 'node:http';
 import {Readable} from 'node:stream';
-import worker from './worker.js';
+import worker from './dist/worker.js';
 const port=Number(process.env.PORT||3000);
 const host=process.env.HOST||'0.0.0.0';
 http.createServer(async (req,res)=>{

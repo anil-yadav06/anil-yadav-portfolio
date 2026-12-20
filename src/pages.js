@@ -1,0 +1,61 @@
+const esc = (value) => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tags = (p) => p.tools.map(t => '<li>'+esc(t)+'</li>').join("");
+const countText = (n) => n + (n === 1 ? " project" : " projects");
+const card = (p) => '<article class="card '+p.theme+'"><div class="card-top"><span>'+esc(p.type)+'</span></div><p class="card-metric"><strong>'+p.metric+'</strong> '+p.unit+'</p><h3><a href="/projects/'+p.id+'">'+p.title+'</a></h3><p class="card-description">'+p.description+'</p><ul class="tags" aria-label="Tools">'+tags(p)+'</ul><a class="card-link" href="/projects/'+p.id+'">Read case study<span class="sr">: '+p.title+'</span></a></article>';
+const github="https://github.com/anil-yadav06", linkedin="https://www.linkedin.com/in/anil-yadav-b9b643293";
+const brand='<a class="brand" href="/" aria-label="Anil Yadav home"><span>AY</span> The Data Ledger</a>';
+const primaryNav='<header class="site-header"><nav class="wrap nav" aria-label="Main navigation">'+brand+'<div class="nav-links"><a href="/#about">About</a><a href="/#work">Projects</a><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/resume">Résumé</a><a href="/#contact">Contact</a><button id="theme-toggle" class="theme" type="button" hidden>Dark mode</button></div></nav></header>';
+const footer='<footer class="footer"><div class="wrap foot"><p>Anil Yadav <span>·</span> Mumbai, India</p><div><a href="'+github+'">GitHub</a><a href="'+linkedin+'">LinkedIn</a></div></div></footer>';
+const ORIGIN="https://anil-yadav-portfolio.anil-yadav.workers.dev";
+function shell(title,description,content,script=true,path="/"){
+ const canonical=ORIGIN+path;
+ const meta='<link rel="canonical" href="'+esc(canonical)+'"><meta name="robots" content="'+(path==='/404'?'noindex':'index,follow')+'"><meta property="og:type" content="website"><meta property="og:site_name" content="Anil Yadav Portfolio"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'"><meta property="og:url" content="'+esc(canonical)+'"><meta property="og:image" content="'+ORIGIN+'/assets/social-preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Anil Yadav · Data Analytics and Business Intelligence"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(description)+'"><meta name="twitter:image" content="'+ORIGIN+'/assets/social-preview.png">';
+ return '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="'+esc(description)+'">'+meta+'<meta name="theme-color" content="#f5f0e8"><title>'+esc(title)+'</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css">'+(script?'<script src="/assets/site.js" defer></script>':'')+'</head><body><a class="skip" href="#main">Skip to content</a>'+primaryNav+'<main id="main">'+content+'</main>'+footer+'</body></html>';
+}
+function home(){
+ return shell("Anil Yadav | Data Analytics & Business Intelligence","Anil Yadav’s portfolio in data analytics, business intelligence and applied AI.",`
+<div class="wrap">
+ <section class="masthead" aria-labelledby="ledger"><div class="folio"><span>The Data Ledger</span><span>Mumbai, India</span><span>Portfolio · 2026</span></div><h1 id="ledger">Anil Yadav</h1><p>Data Analytics &amp; Business Intelligence Portfolio</p></section>
+ <section class="front" id="about" aria-labelledby="front-head"><div class="front-copy"><p class="eyebrow">Analytics · Reporting · Dashboards</p><h2 id="front-head">Making data useful.</h2><p class="intro">I’m a final-year AI &amp; Data Science student with a data analysis internship at Cognifyz. I use SQL, Python, Power BI and Excel to turn raw data into reports that answer business questions.</p><p class="lead-note">Seeking Data Analytics and Business Intelligence internships</p><div class="actions"><a class="button primary" href="#work">Explore projects</a><a class="button secondary" href="/resume">View résumé</a></div></div>
+ <figure class="editor-portrait"><img alt="Anil Yadav" src="/assets/editor-portrait.webp" width="680" height="630" fetchpriority="high"><figcaption><strong>B.E. AI &amp; Data Science</strong><span>Expected 2027</span></figcaption></figure></section>
+ <section class="section editorial-section" id="work"><div class="section-title"><p class="eyebrow">Portfolio</p><h2>Selected work</h2><p>Explore the question, method and result behind each project.</p></div>
+ <article class="feature clip-feature"><div class="feature-copy"><p class="eyebrow">Featured case study · Power BI</p><h3>ClipKart Sales Dashboard</h3><p>Built a sales dashboard on 1,000 practice orders to track monthly revenue, average order value, and performance by product and city.</p><ul class="tags" aria-label="Tools"><li>Power BI</li><li>Power Query</li><li>DAX</li></ul><a class="button secondary" href="/projects/clipkart">Read the case study</a></div><figure class="dashboard-figure"><a href="/projects/clipkart" aria-label="View the ClipKart case study"><img src="/assets/clipkart.webp" alt="ClipKart dashboard showing 2024 revenue trends, KPIs, and sales by product and city" width="1280" height="719" loading="lazy"></a><figcaption>ClipKart report preview · 2024 practice data</figcaption></figure></article>
+ <form id="filters" class="filters" role="search" hidden><div><label for="query">Search projects</label><input id="query" name="q" type="search" maxlength="100" placeholder="Try Power BI or Python"></div><div><label for="category">Category</label><select id="category" name="type"><option value="">All categories</option><option>BI dashboards</option><option>SQL &amp; Python</option><option>Applied AI</option></select></div></form>
+ <p id="results-status" class="result-status" aria-live="polite">${countText(projects.length)}</p><div id="projects" class="project-grid">${projects.map(card).join("")}</div></section>
+ <section class="section editorial-section" id="experience"><div class="section-title"><p class="eyebrow">Experience</p><h2>Work record</h2></div><article class="experience-row"><p class="entry-date">25 JUN–25 JUL 2026</p><div><h3>Data Analysis Intern</h3><p class="entry-company">Cognifyz IT Solutions</p><p>Cleaned and explored 9,551 restaurant records across 15 countries using pandas, Matplotlib and Seaborn. Comparing ratings globally and within India showed how the same question can yield different answers depending on the market.</p><a class="card-link" href="/projects/restaurants">Read the internship case study</a></div><aside><strong>9,551</strong><span>restaurant records</span></aside></article></section>
+ <section class="section editorial-section" id="skills"><div class="section-title"><p class="eyebrow">Skills</p><h2>My toolkit</h2></div><div class="toolkit"><article><h3>Query &amp; model</h3><p>MySQL, joins, CTEs, window functions</p></article><article><h3>Clean &amp; analyze</h3><p>Python, pandas, NumPy, Matplotlib, Seaborn</p></article><article><h3>Report &amp; explain</h3><p>Power BI, Power Query, DAX, Excel, PivotTables</p></article><article><h3>Prototype &amp; version</h3><p>FastAPI, Streamlit, Git, GitHub</p></article></div></section>
+ <section class="section editorial-section" id="education"><div class="section-title"><p class="eyebrow">Education &amp; training</p><h2>Academic background</h2></div><div class="education-grid"><article><h3>Datta Meghe College of Engineering</h3><p>University of Mumbai · B.E. Artificial Intelligence &amp; Data Science</p><p><strong>7.70/10 CGPA</strong> · Expected graduation 2027</p></article><article><h3>Additional training</h3><ul><li>Tata via Forage · GenAI Powered Data Analytics Job Simulation</li><li>SkillCourse · 30 Days Power BI Micro Course</li></ul></article></div></section>
+ <section class="section editorial-section" id="contact"><div class="contact"><div><p class="eyebrow">Contact</p><h2>Let’s talk data.</h2><p>Open to opportunities in data analytics and BI.</p></div><div class="actions"><a class="button primary" href="${linkedin}">Connect on LinkedIn</a><a class="button secondary" href="${github}">View GitHub</a></div></div></section>
+ </div>`,true);
+}
+function detail(p){
+ const c=caseStories[p.id];
+ const sections=c.sections.map(([heading,copy])=>'<section><h2>'+esc(heading)+'</h2><p>'+esc(copy)+'</p></section>');
+ if(c.table){
+  const t=c.table;
+  const tr=(r,tag)=>'<tr>'+r.map(v=>'<'+tag+(tag==='th'?' scope="col"':'')+'>'+esc(v)+'</'+tag+'>').join('')+'</tr>';
+  sections[1]+='<div class="case-table-wrap"><table class="case-table"><caption>'+esc(t.caption)+'</caption><thead>'+tr(t.header,'th')+'</thead><tbody>'+t.rows.map(r=>tr(r,'td')).join('')+'</tbody></table></div>';
+ }
+ const facts=c.facts.map(([v,l])=>'<div class="case-fact"><strong>'+esc(v)+'</strong><span>'+esc(l)+'</span></div>').join('');
+ const v=c.visual; const image=v?'<figure class="case-figure evidence-figure"><a href="'+esc(v.src)+'" aria-label="Open full-size project visual"><img src="'+esc(v.src)+'" alt="'+esc(v.alt)+'" width="'+v.w+'" height="'+v.h+'"></a><figcaption>'+esc(v.caption)+' · <a href="'+esc(v.src)+'">View full size</a></figcaption></figure>':'';
+ const recommendation='<section class="recommendation"><p class="eyebrow">Practical next step</p><h2>'+esc(c.recommendation[0])+'</h2><p>'+esc(c.recommendation[1])+'</p></section>';
+ const secondary=(c.links??[]).map(([label,url])=>'<a class="button secondary" href="'+esc(url)+'">'+esc(label)+'</a>').join('');
+ return shell(p.title+" | Anil Yadav",c.intro,'<article class="wrap case section"><a class="back" href="/#work">Back to selected work</a><p class="eyebrow">'+esc(p.type)+'</p><h1>'+esc(p.title)+'</h1><p class="case-context">'+esc(c.context)+'</p><p class="intro">'+esc(c.intro)+'</p><div class="case-facts" aria-label="Project at a glance">'+facts+'</div><ul class="tags" aria-label="Tools">'+tags(p)+'</ul>'+image+'<div class="section case-body">'+sections.join('')+recommendation+'</div><div class="actions case-links">'+(p.url?'<a class="button primary" href="'+esc(p.url)+'">View repository</a>':'')+secondary+'</div></article>',true,'/projects/'+p.id);
+}
+
+function resumePage(){
+ return shell("Résumé | Anil Yadav","Anil Yadav’s data analytics and business intelligence résumé.",`
+ <article class="wrap case section resume-page">
+  <p class="eyebrow">Résumé · Data Analytics &amp; BI</p><h1>Anil Durgesh Yadav</h1>
+  <p class="intro">Final-year B.E. student in Artificial Intelligence &amp; Data Science. Mumbai, India.</p>
+  <div class="actions resume-actions"><a class="button primary" href="/resume/download">Download PDF</a><a class="button secondary" href="/resume.pdf" target="_blank" rel="noopener">Open PDF in a new tab</a></div>
+  <p class="result-status resume-help">If a preview blocks downloads, open this page in a browser tab and choose Download PDF.</p>
+  <div class="case-body resume-body">
+    <section><h2>Experience</h2><h3>Data Analysis Intern · Cognifyz IT Solutions</h3><p>25 June to 25 July 2026. Cleaned and explored 9,551 restaurant records across 15 countries using pandas, Matplotlib and Seaborn. Compared ratings by online delivery availability globally and within India.</p></section>
+    <section><h2>Selected projects</h2><ul>${projects.filter(p=>["clipkart","employee-attrition","telecom","vrinda"].includes(p.id)).map(p=>'<li><a href="/projects/'+p.id+'">'+p.title+'</a> · '+p.tools.join(', ')+'</li>').join("")}</ul></section>
+    <section><h2>Skills</h2><p>MySQL, Python, pandas, Power BI, Power Query, DAX, Excel, Git and GitHub.</p></section>
+    <section><h2>Education</h2><h3>Datta Meghe College of Engineering · University of Mumbai</h3><p>B.E. in Artificial Intelligence &amp; Data Science. Expected 2027 · CGPA: 7.70/10.</p></section>
+  </div>
+  <div class="actions"><a class="button secondary" href="${linkedin}">LinkedIn</a><a class="button secondary" href="${github}">GitHub</a></div>
+ </article>`,true,"/resume");
+}
