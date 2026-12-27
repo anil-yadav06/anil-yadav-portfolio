@@ -1,3 +1,24 @@
+const menuButton=document.querySelector("#menu-toggle"),navLinks=document.querySelector("#main-nav-links");
+if(menuButton&&navLinks){
+ const nav=menuButton.closest(".nav");
+ const setMenu=(open)=>{
+  menuButton.setAttribute("aria-expanded",String(open));
+  nav.classList.toggle("is-menu-open",open);
+ };
+ menuButton.hidden=false;
+ nav.classList.add("is-menu-ready");
+ setMenu(false);
+ menuButton.addEventListener("click",()=>setMenu(menuButton.getAttribute("aria-expanded")!=="true"));
+ navLinks.addEventListener("click",event=>{
+  if(event.target.closest("a[href]"))setMenu(false);
+ });
+ nav.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&menuButton.getAttribute("aria-expanded")==="true"){
+   setMenu(false);
+   menuButton.focus({preventScroll:true});
+  }
+ });
+}
 const form=document.querySelector("#filters"),query=document.querySelector("#query"),category=document.querySelector("#category"),target=document.querySelector("#projects"),status=document.querySelector("#results-status");
 const toggle=document.querySelector("#theme-toggle");
 const savedTheme=()=>{try{return localStorage.getItem("ledger-color");}catch{return null;}};

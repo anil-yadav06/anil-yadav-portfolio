@@ -75,3 +75,33 @@
   .case h1{font-size:2.15rem}
   .actions .button{flex-basis:100%}
 }
+
+/* Phone-first refinement: a compact, progressively enhanced menu. */
+.menu-toggle{display:none}
+@media(max-width:760px){
+  .nav.is-menu-ready{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.4rem .75rem;padding:.55rem 0}
+  .nav.is-menu-ready .brand{align-self:center;min-width:0}
+  .nav.is-menu-ready .menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.4rem .7rem;border:1px solid var(--line);background:var(--paper);font:650 .82rem var(--mono);cursor:pointer}
+  .menu-toggle::after{content:"";width:.55rem;height:.55rem;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-.2rem}
+  .menu-toggle[aria-expanded="true"]::after{transform:rotate(225deg);margin-top:.25rem}
+  .nav.is-menu-ready .nav-links{grid-column:1/-1;margin-top:.3rem;padding-bottom:.25rem}
+  .nav.is-menu-ready:not(.is-menu-open) .nav-links{display:none}
+}
+@media(max-width:520px){
+  .masthead{padding:.8rem 0 .9rem}
+  .front{padding:1.2rem 0 1.65rem;gap:1rem}
+  .front h2{margin:.4rem 0 .7rem;line-height:1.04}
+  .front .intro{line-height:1.55}
+  .front .lead-note{margin-top:.7rem}
+  .front .actions{margin-top:.85rem}
+  .section{padding-block:1.8rem}
+  .feature{margin:1rem 0 1.15rem;padding:.9rem}
+  .filters{gap:.65rem;margin-top:1rem}
+  .card{padding:.85rem .95rem}
+  .card-top{font-size:.75rem}
+  .card-metric{margin:.36rem 0 .2rem;font-size:.84rem}
+  .card-metric strong{font-size:1.48rem}
+  .card h3{font-size:1.42rem;line-height:1.12}
+  .card-description{font-size:.94rem;line-height:1.48;margin:.38rem 0 .5rem}
+  .card-link{padding:.3rem 0;margin-top:.15rem}
+}
