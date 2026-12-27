@@ -62,11 +62,11 @@ console.log('Passed: six evidence visuals, recommendations, canonical URLs, soci
 
 assert.match(page,/id="menu-toggle"[^>]*aria-controls="main-nav-links"[^>]*aria-expanded="false"[^>]*hidden/);
 assert.match(page,/id="main-nav-links" class="nav-links"/);
-assert.match(page,/site\.css\?v=mobile-20261227/);
-assert.match(page,/site\.js\?v=mobile-20261227/);
-const css=await (await get('/assets/site.css?v=mobile-20261227')).text();
+assert.match(page,/site\.css\?v=dynamic-20261227/);
+assert.match(page,/site\.js\?v=dynamic-20261227/);
+const css=await (await get('/assets/site.css?v=dynamic-20261227')).text();
 assert.match(css,/\.nav\.is-menu-ready:not\(\.is-menu-open\) \.nav-links\{display:none\}/);
-const scriptSource=await (await get('/assets/site.js?v=mobile-20261227')).text();
+const scriptSource=await (await get('/assets/site.js?v=dynamic-20261227')).text();
 const {runInNewContext}=await import('node:vm');
 const fakeElement=()=>({hidden:true,attributes:new Map(),events:new Map(),setAttribute(key,val){this.attributes.set(key,val)},getAttribute(key){return this.attributes.get(key)},addEventListener(key,fn){this.events.set(key,fn)},focus(){this.focused=true}});
 const menu=fakeElement(),links=fakeElement(),nav=fakeElement(),classes=new Set();
@@ -78,3 +78,18 @@ menu.events.get('click')();assert.equal(menu.getAttribute('aria-expanded'),'true
 nav.events.get('keydown')({key:'Escape'});assert.equal(menu.getAttribute('aria-expanded'),'false');assert.equal(menu.focused,true);
 menu.events.get('click')();links.events.get('click')({target:{closest:()=>({})}});assert.equal(menu.getAttribute('aria-expanded'),'false');assert.ok(!classes.has('is-menu-open'));
 console.log('Passed: mobile menu markup, toggle, Escape and link dismissal.');
+
+const events=[],env={PORTFOLIO_VIEWS:{writeDataPoint:e=>events.push(e)}};
+const track=(path,headers={},method='GET',origin='https://anil-yadav-portfolio.anil-yadav.workers.dev')=>worker.fetch(new Request(origin+path,{method,headers:{'sec-fetch-dest':'document',...headers}}),env);
+await track('/');await track('/resume/');await track('/projects/clipkart/?unrelated=private-query');
+await track('/assets/site.css');await track('/api/projects');await track('/lost');await track('/resume/download');await track('/',{},'HEAD');
+await track('/',{'sec-fetch-dest':'image'});await track('/',{'DNT':'1'});await track('/',{'Sec-GPC':'1'});await track('/',{'sec-purpose':'prefetch'});await track('/?mobile-review=1');
+await track('/',{},'GET','https://other.example');
+await track('/?analytics-test=1');
+assert.deepEqual(events.map(e=>e.blobs),[['/','view'],['/resume','view'],['/projects/clipkart','view'],['/','test']]);
+assert.ok(events.every(e=>e.indexes[0]==='portfolio'&&e.doubles[0]===1));
+const failure=await worker.fetch(new Request('https://anil-yadav-portfolio.anil-yadav.workers.dev/',{headers:{'sec-fetch-dest':'document'}}),{PORTFOLIO_VIEWS:{writeDataPoint(){throw Error('offline')}}});
+assert.equal(failure.status,200);
+assert.match(page,/id="reading-progress"/);
+assert.match(css,/prefers-reduced-motion:no-preference/);
+console.log('Passed: privacy-preserving page-view events, opt-outs, asset/API exclusion, fail-open response and reduced-motion styling.');
