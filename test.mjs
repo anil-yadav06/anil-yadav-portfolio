@@ -62,11 +62,11 @@ console.log('Passed: six evidence visuals, recommendations, canonical URLs, soci
 
 assert.match(page,/id="menu-toggle"[^>]*aria-controls="main-nav-links"[^>]*aria-expanded="false"[^>]*hidden/);
 assert.match(page,/id="main-nav-links" class="nav-links"/);
-assert.match(page,/site\.css\?v=dynamic-20261227/);
-assert.match(page,/site\.js\?v=dynamic-20261227/);
-const css=await (await get('/assets/site.css?v=dynamic-20261227')).text();
+assert.match(page,/site\.css\?v=previews-20261227/);
+assert.match(page,/site\.js\?v=previews-20261227/);
+const css=await (await get('/assets/site.css?v=previews-20261227')).text();
 assert.match(css,/\.nav\.is-menu-ready:not\(\.is-menu-open\) \.nav-links\{display:none\}/);
-const scriptSource=await (await get('/assets/site.js?v=dynamic-20261227')).text();
+const scriptSource=await (await get('/assets/site.js?v=previews-20261227')).text();
 const {runInNewContext}=await import('node:vm');
 const fakeElement=()=>({hidden:true,attributes:new Map(),events:new Map(),setAttribute(key,val){this.attributes.set(key,val)},getAttribute(key){return this.attributes.get(key)},addEventListener(key,fn){this.events.set(key,fn)},focus(){this.focused=true}});
 const menu=fakeElement(),links=fakeElement(),nav=fakeElement(),classes=new Set();
@@ -93,3 +93,15 @@ assert.equal(failure.status,200);
 assert.match(page,/id="reading-progress"/);
 assert.match(css,/prefers-reduced-motion:no-preference/);
 console.log('Passed: privacy-preserving page-view events, opt-outs, asset/API exclusion, fail-open response and reduced-motion styling.');
+
+assert.match(page,/href="\/resume\/download">Download résumé<\/a>/);
+assert.equal((page.match(/class="card-preview"/g)||[]).length,6);
+for(const [id,asset] of Object.entries(expectedVisuals)){
+ const response=await (await get('/api/projects?q='+encodeURIComponent(full.projects.find(p=>p.id===id).title))).json();
+ assert.equal(response.total,1,id);
+ assert.match(response.html,/class="card-preview"/);
+ assert.ok(response.html.includes('/assets/'+asset),id);
+ assert.match(response.html,/loading="lazy"/);
+}
+assert.match(page,/Illustrative workflow · not a screenshot/);
+console.log('Passed: direct résumé download and all six sourced preview thumbnails in initial and filtered card HTML.');

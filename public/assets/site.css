@@ -127,3 +127,20 @@
  }
 }
 @media print{.reading-progress,.privacy-note{display:none!important}}
+
+/* Project preview gallery: genuine report visuals, consistently framed without cropping. */
+.card-preview{width:100%;min-width:0;margin:0 0 .85rem}
+.card-preview-media{height:clamp(125px,15vw,180px);display:grid;place-items:center;padding:.35rem;border:1px solid var(--subline);background:#fff;overflow:hidden}
+.card-preview-media img{display:block;max-width:100%;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center}
+.card-preview figcaption{font:600 .73rem/1.35 var(--mono);color:var(--soft);margin-top:.38rem}
+.card:focus-within .card-preview-media{border-color:var(--accent)}
+.resume-preview-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.2rem .35rem;font-size:.88rem;font-weight:680;text-underline-offset:3px;color:var(--accent)}
+@media(max-width:760px){
+ .card-preview-media{height:clamp(140px,26vw,190px)}
+}
+@media(max-width:520px){
+ .card-preview{margin-bottom:.66rem}
+ .card-preview-media{height:clamp(150px,43vw,215px)}
+ .resume-preview-link{flex:1 1 auto}
+}
+@media(max-width:360px){.resume-preview-link{flex-basis:100%;justify-content:flex-start;padding-left:0}}
