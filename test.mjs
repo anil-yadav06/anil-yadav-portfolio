@@ -62,11 +62,11 @@ console.log('Passed: six evidence visuals, recommendations, canonical URLs, soci
 
 assert.match(page,/id="menu-toggle"[^>]*aria-controls="main-nav-links"[^>]*aria-expanded="false"[^>]*hidden/);
 assert.match(page,/id="main-nav-links" class="nav-links"/);
-assert.match(page,/site\.css\?v=previews-20261227/);
-assert.match(page,/site\.js\?v=previews-20261227/);
-const css=await (await get('/assets/site.css?v=previews-20261227')).text();
+assert.match(page,/site\.css\?v=adaptive-grid-20261227/);
+assert.match(page,/site\.js\?v=adaptive-grid-20261227/);
+const css=await (await get('/assets/site.css?v=adaptive-grid-20261227')).text();
 assert.match(css,/\.nav\.is-menu-ready:not\(\.is-menu-open\) \.nav-links\{display:none\}/);
-const scriptSource=await (await get('/assets/site.js?v=previews-20261227')).text();
+const scriptSource=await (await get('/assets/site.js?v=adaptive-grid-20261227')).text();
 const {runInNewContext}=await import('node:vm');
 const fakeElement=()=>({hidden:true,attributes:new Map(),events:new Map(),setAttribute(key,val){this.attributes.set(key,val)},getAttribute(key){return this.attributes.get(key)},addEventListener(key,fn){this.events.set(key,fn)},focus(){this.focused=true}});
 const menu=fakeElement(),links=fakeElement(),nav=fakeElement(),classes=new Set();
@@ -105,3 +105,10 @@ for(const [id,asset] of Object.entries(expectedVisuals)){
 }
 assert.match(page,/Illustrative workflow · not a screenshot/);
 console.log('Passed: direct résumé download and all six sourced preview thumbnails in initial and filtered card HTML.');
+
+const dashboardCards=await (await get('/api/projects?type=BI+dashboards')).json();
+assert.equal(dashboardCards.total,2);
+assert.equal((dashboardCards.html.match(/class="card-preview"/g)||[]).length,2);
+assert.match(css,/\.project-grid\{display:flex;flex-wrap:wrap;align-items:stretch;gap:\.75rem;background:transparent;border:0\}/);
+assert.match(css,/\.project-grid>\.card\{flex:1 1 calc\(\(100% - 1\.5rem\)\/3\)/);
+console.log('Passed: two dashboard results and adaptive gallery layout.');

@@ -144,3 +144,17 @@
  .resume-preview-link{flex:1 1 auto}
 }
 @media(max-width:360px){.resume-preview-link{flex-basis:100%;justify-content:flex-start;padding-left:0}}
+
+/* Let filtered results fill their row instead of exposing vacant grid tracks. */
+.project-grid{display:flex;flex-wrap:wrap;align-items:stretch;gap:.75rem;background:transparent;border:0}
+.project-grid>.card{flex:1 1 calc((100% - 1.5rem)/3);min-width:0;border:1px solid var(--subline)}
+.project-grid>.empty{flex:1 1 100%;border:1px solid var(--subline)}
+@media(max-width:900px){.project-grid>.card{flex-basis:calc((100% - .75rem)/2)}}
+@media(min-width:761px){
+ .project-grid>.card:only-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.25rem;align-items:start}
+ .project-grid>.card:only-child>.card-preview{grid-column:1;grid-row:1/7;align-self:center;margin-bottom:0}
+ .project-grid>.card:only-child>.card-preview .card-preview-media{height:clamp(160px,23vw,255px)}
+ .project-grid>.card:only-child>:not(.card-preview){grid-column:2}
+ .project-grid>.card:only-child>.card-link{margin-top:0;justify-self:start}
+}
+@media(max-width:520px){.project-grid>.card{flex-basis:100%}}
